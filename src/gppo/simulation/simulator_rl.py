@@ -173,8 +173,7 @@ class SimulatorRL:
                                             action=actions,
                                             reward=rewards,
                                             next_obs=next_obs,
-                                            done=dones,
-                                            info=infos):
+                                            done=dones):
                     break
 
                 self.agent.store_transition(
