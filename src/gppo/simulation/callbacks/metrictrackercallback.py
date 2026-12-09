@@ -3,6 +3,7 @@ import os
 from typing import List
 from git import Union
 import numpy as np
+import torch
 from loguru import logger
 from gppo.metrics.metrictrackerNEW import MetricsTracker
 from gppo.simulation.callbacks.abstractcallback import AbstractCallback
@@ -55,7 +56,17 @@ class MetricTrackerCallback(AbstractCallback):
         :return: Whether to continue the experiment.
         """
         super().on_step(action, reward, next_obs, done)
-        self.episode_returns += reward
+        reward_np = (
+            reward.detach().cpu().numpy()
+            if isinstance(reward, torch.Tensor)
+            else np.asarray(reward)
+        )
+        if isinstance(self.episode_returns, list):
+            if len(self.episode_returns) == 0:
+                self.episode_returns = np.zeros_like(reward_np, dtype=np.float64)
+            else:
+                self.episode_returns = np.asarray(self.episode_returns, dtype=np.float64)
+        self.episode_returns += reward_np
         # Handle finished episodes
         for i in range(self.n_env):
             if done[i]:

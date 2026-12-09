@@ -1,5 +1,6 @@
 import os
 import logging
+import numpy as np
 from typing import Optional, Union, cast
 from gppo.simulation.callbacks.abstractcallback import AbstractCallback
 from gppo.simulation.simulatorldata import SimulatorRLData
@@ -76,7 +77,10 @@ class VecNormalizeCallback(AbstractCallback):
         parent = os.path.dirname(path)
         if parent:
             os.makedirs(parent, exist_ok=True)
-        vecnorm.save(path)
+        if hasattr(vecnorm, "save") and callable(vecnorm.save):
+            vecnorm.save(path)
+        elif hasattr(vecnorm, "obs_rms"):
+            np.savez(path, mean=vecnorm.obs_rms.mean, var=vecnorm.obs_rms.var)
         logger.info("Saved VecNormalize via save() -> %s", path)
 
     def _load_vecnorm_from(self, vecnorm: VecNormalize, path: str) -> bool:

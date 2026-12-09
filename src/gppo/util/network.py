@@ -162,20 +162,20 @@ class ActorCriticMLP(nn.Module):
         nn.init.orthogonal_(self.value_head.weight, gain=1.0)
         nn.init.zeros_(self.value_head.bias)
 
-    def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, Optional[torch.Tensor]]:
+    def forward(self, x: torch.Tensor | np.ndarray):
+        device = next(self.parameters()).device
+        x = torch.as_tensor(x, dtype=torch.float32, device=device)
         x = self.shared(x)
-        # value
         value = self.value_head(x).squeeze(-1)
-        # action distribution
-
+    
         if self.discrete:
             logits = self.action_mean(x)
-            dist = Categorical(logits=logits)
-            return dist, value, None
-        else:
-            mean = self.action_mean(x)
-            std = torch.exp(self.action_log_std)
-            return Normal(mean, std), value, self.action_log_std
+            return Categorical(logits=logits), value, None
+    
+        mean = self.action_mean(x)
+        log_std = torch.clamp(self.action_log_std, min=-20.0, max=2.0)
+        std = torch.exp(log_std)
+        return Normal(mean, std.expand_as(mean)), value, log_std
 
 
 class ActorCriticCNNOld(nn.Module):

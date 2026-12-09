@@ -1,9 +1,9 @@
 import os
-import pickle
 import logging
 from typing import Optional, Union
 
 import numpy as np
+import torch
 from gppo.simulation.callbacks.abstractcallback import AbstractCallback
 from gppo.simulation.simulatorldata import SimulatorRLData
 
@@ -105,13 +105,22 @@ class AgentCheckpointCallback(AbstractCallback):
     def on_step(self, action, reward, next_obs, done) -> bool:
         super().on_step(action, reward, next_obs, done)
 
-        if isinstance(done, np.ndarray):
-            for i in range(self.n_env):
-                if done[i]:
-                    self.on_episode_end()
+        if isinstance(done, torch.Tensor):
+            done_arr = done.detach().cpu().numpy()
         else:
-            if done:
-                self.on_episode_end()
+            done_arr = done
+
+        if isinstance(done_arr, np.ndarray):
+            if done_arr.ndim == 0:
+                if bool(done_arr.item()):
+                    self.on_episode_end()
+            else:
+                for d in done_arr.reshape(-1):
+                    if bool(d):
+                        self.on_episode_end()
+        elif bool(done_arr):
+            self.on_episode_end()
+
         return True
 
     def on_episode_end(self) -> None:

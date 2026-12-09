@@ -1,6 +1,7 @@
 import logging
 from collections import deque
 import numpy as np
+import torch
 from gppo.simulation.callbacks.abstractcallback import AbstractCallback
 from gppo.simulation.simulatorldata import SimulatorRLData
 
@@ -32,7 +33,18 @@ class EarlyStopCallback(AbstractCallback):
 
     def on_step(self, action, reward, next_obs, done) -> bool:
         super().on_step(action, reward, next_obs, done)
-        self.episode_returns += reward
+        reward_np = (
+            reward.detach().cpu().numpy()
+            if isinstance(reward, torch.Tensor)
+            else np.asarray(reward)
+        )
+        if isinstance(self.episode_returns, list):
+            self.episode_returns = (
+                np.zeros_like(reward_np, dtype=np.float64)
+                if len(self.episode_returns) == 0
+                else np.asarray(self.episode_returns, dtype=np.float64)
+            )
+        self.episode_returns += reward_np
 
         for i in range(self.n_env):
             if done[i]:
