@@ -95,6 +95,21 @@ This opens Walker2d during PPO training. Add `num_episodes=20` for a short
 preview. In training or evaluation, `render=true` uses one environment in the
 main process. Use regular Python on macOS.
 
+## Reproducible runs
+
+Pass `seed=42` to repeat training or evaluation with a fixed base seed:
+
+```bash
+python -m gppo.main mode=train agent=ppo_walker2d seed=42 wandb.use_wandb=false
+```
+
+The trainer logs the effective seed for each run. Repetitions and parallel
+environments get distinct seeds, and evaluation uses a separate sequence from
+training. Use `seed=null` (the default) to run without a fixed seed.
+Hyperparameter tuning does not support this setting. For comparisons, use the
+same set of base seeds and keep the software, device, and environment settings
+consistent.
+
 ## Information on modules
 * `agents` contains core RL implementations (e.g., `PPO`, `GPPO`) and a factory class for instantiating them.
 * `gp` contains implementations of Deep Gaussian Processes (vanilla and Deep Sigma Point Process variant) and also GPPO specific implementation variants and objective functions.

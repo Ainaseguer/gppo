@@ -13,6 +13,7 @@ from gppo.simulation.callbacks.sbcallbackadapter import SB3CallbackAdapter
 from gppo.simulation.envmanager import EnvManager
 from gppo.simulation.simulatorldata import SimulatorRLData
 from gppo.util.wandblogger import WandbLogger
+from gppo.util.seeding import seed_random_generators
 import os
 from functools import partial
 import hydra
@@ -41,6 +42,7 @@ class SimulatorRL:
         save_model: bool = False,
         load_model: bool = False,
         device: Optional[str] = None,
+        seed: Optional[int] = None,
     ):
         self.experiment_id = experiment_id
         self.agent_id = agent_id
@@ -51,6 +53,7 @@ class SimulatorRL:
         self.save_model = save_model
         self.load_model = load_model
         self.device = device
+        self.seed = seed
 
         # Validate inputs
         if num_episodes is None and num_timesteps is None:
@@ -121,6 +124,9 @@ class SimulatorRL:
             sb_callbacks.append(adapted)
 
         model = self.agent.stable_baselines_unwrapped()
+        if self.seed is not None:
+            self.env_manager.vec_env.seed(self.seed)
+            self.env_manager.vec_env.action_space.seed(self.seed)
         model.learn(
             total_timesteps=total_timesteps,
             callback=sb_callbacks,
@@ -162,6 +168,12 @@ class SimulatorRL:
         entropy_values = []
 
         try:
+            if self.seed is not None:
+                # Checkpoint loading can set its own seed during evaluation.
+                if not self.agent.training:
+                    seed_random_generators(self.seed)
+                self.env_manager.vec_env.seed(self.seed)
+                self.env_manager.vec_env.action_space.seed(self.seed)
             obs = self.env_manager.reset()
             ep_return = np.zeros(n_env)
 
