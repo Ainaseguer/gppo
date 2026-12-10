@@ -1,4 +1,3 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/ikU1ofUk)
 <br />
 <p align="center">
   <h1 align="center">Gaussian Process Proximal Policy Optimization</h1>
@@ -13,31 +12,24 @@ This work introduces a new scalable model-free actor-critic based algorithm base
 ## Getting started
 
 ### Prerequisites
-- [Poetry](https://python-poetry.org/).
+- [UV package manager](https://docs.astral.sh/uv/getting-started/installation/).
 ## Running
-This project uses  [Poetry](https://python-poetry.org/) for dependency management.
-You can also set up a virtual environment using Poetry. Poetry can  be installed using `pip`:
-```
-pip install poetry
-```
-Then initiate the virtual environment with the required dependencies (see `poetry.lock`, `pyproject.toml`):
-```
-poetry config virtualenvs.in-project true    # ensures virtual environment is in project
-poetry install
-```
-The virtual environment can be accessed from the shell using:
-```
-poetry shell
-```
-IDEs like Pycharm will be able to detect the interpreter of this virtual environment.
 
-Alternatively generate a requirements.txt:
+After cloning the repository make sure you have the [UV package manager](https://docs.astral.sh/uv/getting-started/installation/):
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source ~/.bashrc
+uv --version
 ```
-poetry export -f requirements.txt --without-hashes > requirements.txt
+Install dependencies:
+```bash
+uv sync
 ```
-and
-```
-python3 -m pip install -r requirements.txt
+Then access virtual environment with `source .venv/bin/activate`.
+
+To add more libraries, you can use:
+```bash
+uv add <package_name>
 ```
 
 ## Running the code
@@ -45,12 +37,10 @@ python3 -m pip install -r requirements.txt
 This project uses Hydra for configuration management. To run the code:
 
 ```bash
-python -m src.main mode=train agent=ppo_walker2d
+python main.py mode=train agent=gppo_walker2d  # (or other algorithms) or just `python main.py` for default configs
 ```
 
-To watch the agent train, see [Live environment viewer](#live-environment-viewer).
-
-The codebase currently supports training and evaluation, with optional tracking via Weights & Biases. Models can be saved and loaded. The results for each agent (GPPO, PPO, etc.) will be saved in the specified results directory. To reproduce results, ensure that `train.yaml` and `config.yaml` are configured as follows:
+The codebase currently supports training, evaluation, and with optional tracking via Weights & Biases. Models can be saved and loaded. The results for each agent (GPPO, PPO, etc.) will be saved in the specified results directory. To reproduce results, ensure that `train.yaml` and `config.yaml` are configured as follows:
 
 ---
 
@@ -91,20 +81,6 @@ wandb:
   entity: "ml_exp"
   use_wandb: True   # Disable if you do not want this
 ```
-
-
-## Live environment viewer
-
-Add `render=true` to open a live window during training. The default
-`render=false` runs training without a window.
-
-Use regular Python from the activated virtual environment:
-
-```bash
-python -m src.main agent=ppo_walker2d render=true wandb.use_wandb=false
-```
-
-Add `num_episodes=20` for a short preview.
 
 
 ## Information on modules

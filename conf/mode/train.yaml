@@ -1,11 +1,15 @@
 name: train
 
-train: True
+execute: True
 load_model: False
 save_model: True
 model_path: "../models"   # e.g., /models/gppo/file.pth
-import_metrics: True
+import_metrics: False
 export_metrics: True
+# List of agents to import/enable
+agents:
+  - GPPO
+  - SB_PPO
 
 normalize_obs: True
 clip_obs: 10.0 #1.0   #

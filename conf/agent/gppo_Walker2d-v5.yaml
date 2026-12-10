@@ -1,0 +1,29 @@
+agent_type: "GPPO"
+
+# Tuned after Bayesian optimization for 25 trails
+agent_params:
+    n_steps: 286
+    batch_size: 512
+    learning_rate: 0.002543674478862713
+    n_epochs: 9
+    gamma: 0.999
+    gae_lambda: 0.9
+    clip_range: 0.15644749886590592
+    clip_range_vf: null
+    ent_coef: 2.013788183789556e-06
+    vf_coef: 0.5743893468627597
+    max_grad_norm: 0.6667994561740592
+    num_inducing_points: 128
+    num_quad_sites: 8
+    beta: 0.5
+    sample_vf: True
+    target_kl: 0.01 # null
+    hidden_layers_config:
+        - output_dims: 6
+          mean_type: "linear"
+    policy_hidden_config:
+        - output_dims: 6
+          mean_type: "constant"
+    value_hidden_config:
+        - output_dims: null
+          mean_type: "constant"

@@ -1,0 +1,19 @@
+name: eval
+
+execute: True
+load_model: True
+load_run_id: 1
+save_model: False
+model_path: "../models"   # e.g., /models/gppo/file.pth
+import_metrics: False
+export_metrics: True
+eval_episodes: 100
+eval_runs: 1
+adjust_env: True
+# List of agents to import/enable
+agents:
+  - GPPO
+  - SB_PPO
+
+normalize_obs: True
+clip_obs: 10.0 #1.0   #

@@ -16,13 +16,15 @@ hpo:
       type: fixed
       value: 512
       value_type: int
-    - name: memory_size
-      type: fixed
-      value: 512
+    - name: n_steps
+      type: range
+      bounds:
+        - 64
+        - 512
       value_type: int
     - name: num_episodes
       type: fixed
-      value: 10000
+      value: 15000
       value_type: int
     - name: beta
       type: fixed
@@ -31,6 +33,10 @@ hpo:
     - name: num_eval_episodes
       type: fixed
       value: 50
+      value_type: int
+    - name: n_envs
+      type: fixed
+      value: 8
       value_type: int
     - name: learning_rate
       type: range
@@ -88,4 +94,4 @@ hpo:
       value_type: int
   objective_name: "return"
   minimize: false
-  n_trials: 30
+  n_trials: 25
