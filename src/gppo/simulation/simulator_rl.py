@@ -5,6 +5,7 @@ import gymnasium as gym
 import numpy as np
 from stable_baselines3.common.base_class import BaseAlgorithm
 from stable_baselines3.common.callbacks import StopTrainingOnMaxEpisodes
+from stable_baselines3.common.vec_env import VecNormalize
 from gppo.agents.agent import Agent
 from gppo.agents.sbadapter import StableBaselinesAdapter
 from gppo.simulation.callbacks.abstractcallback import AbstractCallback
@@ -81,10 +82,27 @@ class SimulatorRL:
 
     def evaluate(self, num_eval_episodes) -> Tuple[float, float]:
         self._call_callbacks("init_callback", data=SimulatorRLData(self))
+        agent_was_training = getattr(self.agent, "training", True)
+        env_was_training = self.env_manager.training
+        vec_env = self.env_manager.vec_env
+        vec_was_training = vec_env.training if isinstance(vec_env, VecNormalize) else env_was_training
+
         self.agent.disable_training()
-        ret = self._env_interaction(num_episodes=num_eval_episodes)
-        self.agent.enable_training()
-        return ret
+        # The normalization loader uses this flag when replacing the wrapper.
+        self.env_manager.training = False
+        if isinstance(vec_env, VecNormalize):
+            vec_env.training = False
+        try:
+            return self._env_interaction(num_episodes=num_eval_episodes)
+        finally:
+            if agent_was_training:
+                self.agent.enable_training()
+            self.env_manager.training = env_was_training
+            if isinstance(vec_env, VecNormalize):
+                vec_env.training = vec_was_training
+            current_vec_env = self.env_manager.vec_env
+            if current_vec_env is not vec_env and isinstance(current_vec_env, VecNormalize):
+                current_vec_env.training = env_was_training
 
     def _train_sb3(self, finalize: bool = True):
         sb_callbacks = []
@@ -154,7 +172,8 @@ class SimulatorRL:
                 if stop_on_timesteps and timesteps_finished >= num_timesteps:
                     break
 
-                self._call_callbacks("on_rollout_start")
+                if self.agent.training:
+                    self._call_callbacks("on_rollout_start")
                 actions = self.agent.choose_action(obs)
                 next_obs, rewards, dones, infos = self.env_manager.step(
                     actions)
@@ -176,17 +195,18 @@ class SimulatorRL:
                                             done=dones):
                     break
 
-                self.agent.store_transition(
-                    obs, actions, rewards, next_obs, dones)
-                self.agent.update()
-                if self.agent.full_buffer():
-                    self._call_callbacks("on_rollout_end")
-                learning_info = self.agent.learn()
+                if self.agent.training:
+                    self.agent.store_transition(
+                        obs, actions, rewards, next_obs, dones)
+                    self.agent.update()
+                    if self.agent.full_buffer():
+                        self._call_callbacks("on_rollout_end")
+                    learning_info = self.agent.learn()
 
-                if "entropy" in learning_info:
-                    entropy_values.append(learning_info["entropy"])
+                    if "entropy" in learning_info:
+                        entropy_values.append(learning_info["entropy"])
 
-                self._call_callbacks("on_learn", learning_info=learning_info)
+                    self._call_callbacks("on_learn", learning_info=learning_info)
                 obs = next_obs
 
         except StopIteration:
