@@ -109,7 +109,7 @@ class GPPOAgent(OnPolicyAgent):
             cls, kwargs = resolve_optimizer_cls(optimizer_cfg)
             self.optimizer = cls(self.policy.parameters(), **kwargs)
         else:
-            self.optimizer = torch.optim.Adam(self.policy.parameters(), lr=self.lr)
+            self.optimizer = torch.optim.Adam(self.policy.parameters(), lr=self.learning_rate)
         self.n_epochs = n_epochs
         self.gae_lambda = gae_lambda
         self.clip_range = clip_range
