@@ -37,7 +37,7 @@ uv add <package_name>
 This project uses Hydra for configuration management. To run the code:
 
 ```bash
-python main.py mode=train agent=gppo_walker2d  # (or other algorithms) or just `python main.py` for default configs
+python -m gppo.main mode=train agent=gppo_Walker2d-v5
 ```
 
 The codebase currently supports training, evaluation, and with optional tracking via Weights & Biases. Models can be saved and loaded. The results for each agent (GPPO, PPO, etc.) will be saved in the specified results directory. To reproduce results, ensure that `train.yaml` and `config.yaml` are configured as follows:
@@ -82,6 +82,18 @@ wandb:
   use_wandb: True   # Disable if you do not want this
 ```
 
+
+## Live environment viewer
+
+From the activated virtual environment, run:
+
+```bash
+python -m gppo.main render=true wandb.use_wandb=false
+```
+
+This opens Walker2d during PPO training. Add `num_episodes=20` for a short
+preview. In training or evaluation, `render=true` uses one environment in the
+main process. Use regular Python on macOS.
 
 ## Information on modules
 * `agents` contains core RL implementations (e.g., `PPO`, `GPPO`) and a factory class for instantiating them.

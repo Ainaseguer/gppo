@@ -39,7 +39,7 @@ def make_simulator(
         env_id=cfg.environment,
         env_fn=env_fn,
         n_envs=cfg.n_envs,
-        use_subproc=True,
+        use_subproc=not cfg.render,
         norm_obs=cfg.normalize_obs
     )
     
@@ -139,7 +139,7 @@ def execute_runs(cfg: DictConfig,
     return res
 
 def make_tweaked_mujoco_env(cfg):
-    env = gym.make(cfg.environment)   # render_mode="human"
+    env = gym.make(cfg.environment, render_mode="human" if cfg.render else None)
     env.reset()
     base_env = env.unwrapped
     base_env.model.opt.gravity[:] = np.array([0.0, 0.0, -1.62])
@@ -176,7 +176,7 @@ def report_metrics(
 
 def resolve_env_function(cfg: DictConfig, is_train: bool):
     if not is_train and cfg.mode.adjust_env: return lambda: make_tweaked_mujoco_env(cfg)
-    return lambda: gym.make(cfg.environment)
+    return lambda: gym.make(cfg.environment, render_mode="human" if cfg.render else None)
 
 def run_train_eval(cfg: DictConfig, early_stop_cb: Optional[EarlyStopCallback]):
     is_train = cfg.mode.name == "train"
@@ -270,6 +270,13 @@ def main(cfg: DictConfig):
     """
     Entrypoint of program. See hydra configs.
     """
+    if cfg.render:
+        if cfg.mode.name not in ("train", "eval"):
+            raise ValueError("render=true is supported only in train and eval modes.")
+        if cfg.n_envs != 1:
+            print("render=true: using one environment for the live viewer.")
+            cfg.n_envs = 1
+
     print(OmegaConf.to_yaml(cfg))
 
     if cfg.results_save_path:
