@@ -45,10 +45,12 @@ python3 -m pip install -r requirements.txt
 This project uses Hydra for configuration management. To run the code:
 
 ```bash
-python main.py mode=train agent=gppo_walker2d  # (or other algorithms) or just `python main.py` for default configs
+python -m src.main mode=train agent=ppo_walker2d
 ```
 
-The codebase currently supports training, evaluation, and tracking via Weights & Biases. Models can be saved and loaded. The results for each agent (GPPO, PPO, etc.) will be saved in the specified results directory. To reproduce results, ensure that `train.yaml` and `config.yaml` are configured as follows:
+To watch the agent train, see [Live environment viewer](#live-environment-viewer).
+
+The codebase currently supports training and evaluation, with optional tracking via Weights & Biases. Models can be saved and loaded. The results for each agent (GPPO, PPO, etc.) will be saved in the specified results directory. To reproduce results, ensure that `train.yaml` and `config.yaml` are configured as follows:
 
 ---
 
@@ -89,6 +91,20 @@ wandb:
   entity: "ml_exp"
   use_wandb: True   # Disable if you do not want this
 ```
+
+
+## Live environment viewer
+
+Add `render=true` to open a live window during training. The default
+`render=false` runs training without a window.
+
+Use regular Python from the activated virtual environment:
+
+```bash
+python -m src.main agent=ppo_walker2d render=true wandb.use_wandb=false
+```
+
+Add `num_episodes=20` for a short preview.
 
 
 ## Information on modules

@@ -39,7 +39,7 @@ def main(cfg: DictConfig):
             for run_idx in range(cfg.num_runs):
                 # Log each run
                 logger.start()
-                env = gym.make(cfg.environment)
+                env = gym.make(cfg.environment, render_mode="human" if cfg.render else None)
                 agent = AgentFactory.create_agent(cfg.agent.agent_type, env,
                                                   OmegaConf.to_container(cfg.agent.agent_params, resolve=True))
                 agent_env_loop(agent, cfg.num_episodes, logger, run_idx, learning=True, env=env, verbose=True,
