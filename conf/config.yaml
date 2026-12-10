@@ -10,6 +10,7 @@ num_episodes: 15000
 num_bootstrap_samples: 100
 num_runs: 1
 n_envs: 4
+seed: null  # Set a nonnegative integer for repeatable training and evaluation
 render: False  # Open a live viewer in one environment
 results_save_path: "./results/"
 environment: "Walker2d-v5" # "Humanoid-v5" # Walker2d-v5" # "Humanoid-v5"  # "Walker2d-v5"   # "Humanoid-v5" # "Swimmer-v5"  # "HumanoidStandup-v5" # "Humanoid-v5" # "HalfCheetah-v5"   # "Ant-v5"  # Walker2d-v5"  #Walker2d-v5"   # "InvertedPendulum-v5"   Walker2d-v5
