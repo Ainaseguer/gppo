@@ -5,7 +5,7 @@ import os
 from omegaconf import DictConfig, OmegaConf
 import gymnasium as gym
 from gppo.agents.agentfactory import AgentFactory
-from gppo.metrics.metrictrackerNEW import MetricsTracker
+from gppo.metrics.metrictracker import MetricsTracker
 from gppo.simulation.callbacks.metrictrackercallback import MetricTrackerCallback
 from gppo.simulation.callbacks.wandbcallback import WandbCallback
 from gppo.simulation.envmanager import EnvManager

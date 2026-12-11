@@ -8,7 +8,7 @@ from omegaconf import DictConfig, OmegaConf
 from gppo.agents.agentfactory import AgentFactory
 from gppo.hyperparam_tuning.helperfunctions import eval_rl_agent, train_rl_agent, create_rl_agent
 from gppo.hyperparam_tuning.bayesianoptimizer import BayesianOptimizer
-from gppo.metrics.metrictrackerNEW import MetricsTracker
+from gppo.metrics.metrictracker import MetricsTracker
 from gppo.simulation.callbacks.agentcheckpointcallback import AgentCheckpointCallback
 from gppo.simulation.callbacks.complexitycallback import TimeBudgetCallback
 from gppo.simulation.callbacks.metrictrackercallback import MetricTrackerCallback
