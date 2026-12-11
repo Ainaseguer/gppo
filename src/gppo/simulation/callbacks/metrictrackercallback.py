@@ -4,7 +4,7 @@ from typing import List
 from git import Union
 import numpy as np
 from loguru import logger
-from gppo.metrics.metrictrackerNEW import MetricsTracker
+from gppo.metrics.metrictracker import MetricsTracker
 from gppo.simulation.callbacks.abstractcallback import AbstractCallback
 from gppo.simulation.simulatorldata import SimulatorRLData
 
